@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Masquerade Ball Spin Wheel</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: radial-gradient(circle at center, #1c1c2e, #0d0d15);
+      font-family: "Poppins", sans-serif;
+      overflow: hidden;
+      color: white;
+    }
+
+    .container {
+      position: relative;
+      text-align: center;
+    }
+
+    .wheel-container {
+      position: relative;
+      width: 500px;
+      height: 500px;
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 10px solid gold;
+      transition: transform 6s cubic-bezier(0.33, 1, 0.68, 1);
+    }
+    .pointer {
+      position: absolute;
+      top: 50%;
+      right: -25px;
+      transform: translateY(-50%) rotate(180deg);
+      width: 0;
+      height: 0;
+      border-left: 25px solid gold;
+      border-top: 15px solid transparent;
+      border-bottom: 15px solid transparent;
+      z-index: 10;
+    }
+
+    .spin-btn {
+      margin-top: 30px;
+      padding: 15px 35px;
+      font-size: 20px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, gold, #d4af37);
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 20px gold;
+    }
+    .spin-btn:hover {
+      background: linear-gradient(135deg, #ffdf00, gold);
+    }
+
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: rgba(0, 0, 0, 0.9);
+      border: 3px solid gold;
+      border-radius: 20px;
+      padding: 40px;
+      color: gold;
+      font-size: 28px;
+      font-weight: bold;
+      text-align: center;
+      z-index: 100;
+      transition: transform 0.5s ease-in-out;
+      box-shadow: 0 0 30px gold;
+    }
+
+    .popup.active {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: gold;
+      top: -10px;
+      animation: fall linear forwards;
+    }
+
+    .mask {
+      position: fixed;
+      top: -50px;
+      font-size: 32px; 
+      animation: fall 3s linear forwards;
+      z-index: 1001;
+      color: #FFD700; 
+    }
+
+    @keyframes fall {
+      to  {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(720deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="wheel-container">
+      <canvas id="wheel" class="wheel"></canvas>
+      <div class="pointer"></div>
+    </div>
+    <button class="spin-btn" onclick="spinWheel()">🎭 Spin the Wheel</button>
+  </div>
+
+  <div class="popup" id="popup"></div>
+
+  <script>
+    const wheelCanvas = document.getElementById("wheel");
+    const ctx = wheelCanvas.getContext("2d");
+    const options = [
+      "Reverse Intro",
+      "Truth Twist",
+      "Dare / Dairy Milk",
+      "Tell a Joke",
+      "Pick a Senior",
+      "Desi Tounge Twister",
+    ];
+    const colors = ["#07575B", "#8B0000", "#DAA520", "#6A0DAD", "#B8860B", "#FF4500"];
+    let spinning = false;
+    let currentDeg = 0;
+
+    function drawWheel() {
+      const numOptions = options.length;
+      const arcSize = (2 * Math.PI) / numOptions;
+      for (let i = 0; i < numOptions; i++) {
+        ctx.beginPath();
+        ctx.moveTo(250, 250);
+        ctx.arc(250, 250, 240, i * arcSize, (i + 1) * arcSize);
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        ctx.save();
+        ctx.translate(250, 250);
+        ctx.rotate(i * arcSize + arcSize / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "white";
+        ctx.font = "bold 18px Poppins";
+        ctx.fillText(options[i], 220, 10);
+        ctx.restore();
+      }
+    }
+    wheelCanvas.width = 500;
+    wheelCanvas.height = 500;
+    drawWheel();
+
+    function spinWheel() {
+      if (spinning) return;
+      spinning = true;
+      let spinDeg = Math.floor(3600 + Math.random() * 360);
+      currentDeg += spinDeg;
+      wheelCanvas.style.transform = `rotate(${currentDeg}deg)`;
+
+      setTimeout(() => {
+        spinning = false;
+        const arcSize = 360 / options.length;
+        const actualDeg = (currentDeg % 360 + 360) % 360;
+
+        let index = Math.floor((actualDeg) / arcSize);
+        index = options.length - 1 - index; 
+        if (index < 0) index += options.length;
+
+        const selected = options[index];
+        showPopup(selected);
+        showCelebration()
+      }, 6000);
+    }
+
+    function showPopup(text) {
+      const popup = document.getElementById("popup");
+      popup.innerText = `🎭 You got: ${text}!`;
+      popup.classList.add("active");
+      setTimeout(() => popup.classList.remove("active"), 4000);
+    }
+    
+    function showCelebration() {
+      for (let i = 0; i < 100; i++) {
+        let confetti = document.createElement("div");
+        confetti.className = "confetti";
+        confetti.style.left = Math.random() * 100 + "vw";
+        confetti.style.backgroundColor =
+          ["#FFD700", "#8B0000", "#DAA520", "#6A0DAD", "#B8860B", "#FF4500"][Math.floor(Math.random() * 6)];
+        confetti.style.animationDuration = (Math.random() * 2 + 3) + "s";
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 5000);
+
+        if (i % 10 === 0) { 
+          let mask = document.createElement("div");
+          mask.className = "mask";
+          mask.innerText = "🎭";
+          mask.style.left = Math.random() * 100 + "vw";
+          mask.style.animationDuration = (Math.random() * 2 + 3) + "s";
+          document.body.appendChild(mask);
+          setTimeout(() => mask.remove(), 5000);
+        }
+     }
+    }
+  </script>
+</body>
+</html>
